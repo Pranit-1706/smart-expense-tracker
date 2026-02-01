@@ -5,8 +5,11 @@ const expenseSchema = new Schema({
     title:{type: String, required:true, trim: true},
     amount:{type: Number, required:true, min:0},
     category:{type:String, required:true},
-    date:{type: Date, default: Date.now},
-    isRecurring:{type: Boolean, default: false}
+    date:{type: Date, default: Date.now}, // Actual payment date (for completed)
+    dueDate:{type: Date}, // Due date (for pending/scheduled)
+    status:{type: String, enum: ['completed', 'pending'], default: 'completed'},
+    isRecurring:{type: Boolean, default: false},
+    isPaid:{type: Boolean, default: true} // Keep for backward compatibility
 }, {timestamps: true})
 
 const Expense = models.Expense || model("Expense", expenseSchema);

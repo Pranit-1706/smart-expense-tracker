@@ -23,15 +23,32 @@ export async function GET(req: NextRequest){
 export async function POST(req: NextRequest){
     try{
         await connectDB();
-        const {title,amount,category,date,isRecurring} =await req.json();
+        const {title, amount, category, date, dueDate, status, isRecurring, isPaid} = await req.json();
 
         const userId = await getUserIdFromRequest(req);
-        const expense = await Expense.create({userId, title, amount: Number(amount), category, 
-            date: date || new Date, 
-            isRecurring:isRecurring ||false })
+        
+        const expenseData: any = {
+            userId, 
+            title, 
+            amount: Number(amount), 
+            category,
+            status: status || 'completed',
+            isRecurring: isRecurring || false,
+            isPaid: isPaid !== undefined ? isPaid : true
+        };
+
+        // Set date or dueDate based on status
+        if (expenseData.status === 'pending') {
+            expenseData.dueDate = dueDate || new Date();
+        } else {
+            expenseData.date = date || new Date();
+        }
+
+        const expense = await Expense.create(expenseData);
 
         return NextResponse.json({message: "Expense Created", expense}, {status: 201});
     }catch(err){
+        console.error('Error creating expense:', err);
         return NextResponse.json({error: "Internal Server Error"}, {status: 500})
     }
 }

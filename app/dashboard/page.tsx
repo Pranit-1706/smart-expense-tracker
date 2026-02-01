@@ -1,20 +1,151 @@
 "use client";
 import { PrimaryButton } from "@/components/PrimaryButton";
+import { ExpenseModal, Expense, ExpenseFormData } from "@/components/ExpenseModal";
+import { ExpenseList } from "@/components/ExpenseList";
+import { UpcomingPayments } from "@/components/UpcomingPayments";
+import { UpcomingPaymentsModal } from "@/components/UpcomingPaymentsModal";
+import { MarkAsCompletedModal } from "@/components/MarkAsCompletedModal";
+import { AnalyticsCard } from "@/components/AnalyticsCard";
+import { AnalyticsModal } from "@/components/AnalyticsModal";
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
 
 export default function DashboardPage() {
   const router = useRouter();
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<'expense' | 'upcoming'>('expense');
+  const [isUpcomingModalOpen, setIsUpcomingModalOpen] = useState(false);
+  const [isMarkCompletedModalOpen, setIsMarkCompletedModalOpen] = useState(false);
+  const [isAnalyticsModalOpen, setIsAnalyticsModalOpen] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+  const [completingExpense, setCompletingExpense] = useState<Expense | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isFetching, setIsFetching] = useState(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const handleLogout = async() =>{
-    try{
-        const response =await axios.post("/api/logout", {})
-        router.push("/login");
-    }catch(err){
-        console.error("Logout failed:", err);
-        router.push("/login");
+  useEffect(() => {
+    fetchExpenses();
+  }, []);
+
+  const fetchExpenses = async () => {
+    try {
+      setIsFetching(true);
+      const response = await axios.get("/api/expenses");
+      setExpenses(response.data.expense);
+    } catch (err) {
+      console.error("Failed to fetch expenses:", err);
+    } finally {
+      setIsFetching(false);
     }
-  }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await axios.post("/api/logout", {});
+      router.push("/login");
+    } catch (err) {
+      console.error("Logout failed:", err);
+      router.push("/login");
+    }
+  };
+
+  const handleAddExpense = () => {
+    setEditingExpense(null);
+    setModalMode('expense');
+    setIsModalOpen(true);
+  };
+
+  const handleAddUpcomingPayment = () => {
+    setEditingExpense(null);
+    setModalMode('upcoming');
+    setIsModalOpen(true);
+  };
+
+  const handleEditExpense = (expense: Expense) => {
+    setEditingExpense(expense);
+    setModalMode(expense.status === 'completed' ? 'expense' : 'upcoming');
+    setIsModalOpen(true);
+  };
+
+  const handleSaveExpense = async (formData: ExpenseFormData) => {
+    try {
+      setIsLoading(true);
+      if (editingExpense) {
+        await axios.put(`/api/expenses/${editingExpense._id}`, formData);
+      } else {
+        await axios.post("/api/expenses", formData);
+      }
+      await fetchExpenses();
+      setIsModalOpen(false);
+      setEditingExpense(null);
+    } catch (err) {
+      console.error("Failed to save expense:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDeleteExpense = async (id: string) => {
+    try {
+      setDeletingId(id);
+      await axios.delete(`/api/expenses/${id}`);
+      await fetchExpenses();
+    } catch (err) {
+      console.error("Failed to delete expense:", err);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleMarkCompleted = (expense: Expense) => {
+    setCompletingExpense(expense);
+    setIsMarkCompletedModalOpen(true);
+  };
+
+  const handleSaveCompleted = async (expenseId: string, paymentDate: string) => {
+    try {
+      setIsLoading(true);
+      
+      // Get the expense details first to check if it's recurring
+      const expenseToComplete = expenses.find(exp => exp._id === expenseId);
+      
+      // Mark current payment as completed
+      await axios.put(`/api/expenses/${expenseId}`, {
+        status: 'completed',
+        date: paymentDate,
+      });
+
+      // If it's a recurring payment, create next month's payment
+      if (expenseToComplete?.isRecurring && expenseToComplete.dueDate) {
+        const nextMonthDate = new Date(expenseToComplete.dueDate);
+        nextMonthDate.setMonth(nextMonthDate.getMonth() + 1);
+        
+        await axios.post("/api/expenses", {
+          title: expenseToComplete.title,
+          amount: expenseToComplete.amount,
+          category: expenseToComplete.category,
+          dueDate: nextMonthDate.toISOString().split('T')[0],
+          status: 'pending',
+          isRecurring: true,
+          isPaid: false,
+        });
+      }
+
+      await fetchExpenses();
+      setIsMarkCompletedModalOpen(false);
+      setCompletingExpense(null);
+    } catch (err: any) {
+      console.error("Failed to mark as completed:", err);
+      if (err.response?.status === 401) {
+        alert("Session expired. Please log in again.");
+        router.push("/login");
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -25,7 +156,7 @@ export default function DashboardPage() {
             text="Logout"
             variant="danger"
             onClick={handleLogout}
-          ></PrimaryButton>
+          />
         </div>
       </header>
 
@@ -34,40 +165,101 @@ export default function DashboardPage() {
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-lg font-bold text-gray-900">Expense Manager</h2>
             <div className="w-40">
-              <PrimaryButton text="+ Add Expense" onClick={() => {}} />
+              <PrimaryButton text="+ Add Expense" onClick={handleAddExpense} />
             </div>
           </div>
 
-          <div className="flex-1 border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center bg-gray-50/50">
-            <p className="text-gray-400 font-medium">No expenses found</p>
-            <p className="text-gray-300 text-sm">
-              Click "Add Expense" to start
-            </p>
-          </div>
+          {isFetching ? (
+            <div className="flex-1 flex items-center justify-center">
+              <div className="w-8 h-8 border-4 border-orange-200 border-t-orange-500 rounded-full animate-spin"></div>
+            </div>
+          ) : (
+            <ExpenseList
+              expenses={expenses}
+              onEdit={handleEditExpense}
+              onDelete={handleDeleteExpense}
+              isDeleting={deletingId}
+            />
+          )}
         </section>
 
         <div className="col-span-12 lg:col-span-5 flex flex-col gap-6">
-          <section className="flex-1 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col">
+          <section className="flex-1 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col min-h-[400px]">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-bold text-gray-900">Upcoming</h2>
-              <button className="text-orange-600 text-sm cursor-pointer font-semibold hover:text-orange-700">
-                View All
-              </button>
+              <h2 className="text-lg font-bold text-gray-900">Upcoming Payments</h2>
+              <div className="w-48">
+                <PrimaryButton text="+ Add Payment" onClick={handleAddUpcomingPayment} />
+              </div>
             </div>
-            <div className="flex-1 border border-gray-50 rounded-xl bg-gray-50/30"></div>
+            {isFetching ? (
+              <div className="flex-1 flex items-center justify-center">
+                <div className="w-6 h-6 border-4 border-orange-200 border-t-orange-500 rounded-full animate-spin"></div>
+              </div>
+            ) : (
+              <UpcomingPayments
+                expenses={expenses}
+                onEdit={handleEditExpense}
+                onDelete={handleDeleteExpense}
+                onMarkCompleted={handleMarkCompleted}
+                onViewAll={() => setIsUpcomingModalOpen(true)}
+              />
+            )}
           </section>
 
           <section className="flex-1 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-lg font-bold text-gray-900">Analytics</h2>
-              <button className="text-orange-600 text-sm cursor-pointer font-semibold hover:text-orange-700">
-                Details
-              </button>
             </div>
-            <div className="flex-1 border border-gray-50 rounded-xl bg-gray-50/30"></div>
+            {isFetching ? (
+              <div className="flex-1 flex items-center justify-center">
+                <div className="w-6 h-6 border-4 border-orange-200 border-t-orange-500 rounded-full animate-spin"></div>
+              </div>
+            ) : (
+              <AnalyticsCard 
+                expenses={expenses} 
+                onViewDetails={() => setIsAnalyticsModalOpen(true)}
+              />
+            )}
           </section>
         </div>
       </main>
+
+      <ExpenseModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditingExpense(null);
+        }}
+        onSave={handleSaveExpense}
+        expense={editingExpense}
+        isLoading={isLoading}
+        mode={modalMode}
+      />
+
+      <MarkAsCompletedModal
+        isOpen={isMarkCompletedModalOpen}
+        onClose={() => {
+          setIsMarkCompletedModalOpen(false);
+          setCompletingExpense(null);
+        }}
+        onSave={handleSaveCompleted}
+        expense={completingExpense}
+        isLoading={isLoading}
+      />
+
+      <UpcomingPaymentsModal
+        isOpen={isUpcomingModalOpen}
+        onClose={() => setIsUpcomingModalOpen(false)}
+        expenses={expenses}
+        onEdit={handleEditExpense}
+        onDelete={handleDeleteExpense}
+        onMarkCompleted={handleMarkCompleted}
+      />
+      <AnalyticsModal
+        isOpen={isAnalyticsModalOpen}
+        onClose={() => setIsAnalyticsModalOpen(false)}
+        expenses={expenses}
+      />
     </div>
   );
 }

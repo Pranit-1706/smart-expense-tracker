@@ -30,7 +30,7 @@ export async function POST(req: Request){
         const token = jwt.sign(
             {userId: existingUser._id},
             JWT_SECRET,
-            {expiresIn: "1h"}
+            {expiresIn: "24h"}
         )
 
         const response = NextResponse.json(
@@ -41,7 +41,7 @@ export async function POST(req: Request){
         response.cookies.set("token", token,{
             httpOnly:true,
             secure: process.env.NODE_ENV==="production",
-            maxAge: 3600,
+            maxAge: 86400, // 24 hours in seconds
             path: "/",
             sameSite: "lax"
         })

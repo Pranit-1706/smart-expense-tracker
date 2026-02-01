@@ -4,7 +4,7 @@ import { getUserIdFromRequest } from "@/utils/auth";
 import { error } from "console";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function DELETE(req: NextRequest, {params}: {params: {id: string}}){
+export async function DELETE(req: NextRequest, {params}: {params: Promise<{id: string}>}){
     try{
         await connectDB();
         const resolvedParams = await params;
@@ -25,7 +25,7 @@ export async function DELETE(req: NextRequest, {params}: {params: {id: string}})
 
 }
 
-export async function PUT(req: NextRequest, {params}: {params:{id: string}}){
+export async function PUT(req: NextRequest, {params}: {params: Promise<{id: string}>}){
     try{
         await connectDB();
         const resolvedParams = await params;
