@@ -88,21 +88,21 @@ export const UpcomingPaymentsModal = ({
   const totalAmount = allUpcoming.reduce((sum, exp) => sum + exp.amount, 0);
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col">
-        <div className="flex justify-between items-center p-6 border-b border-gray-200">
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-slate-900/95 backdrop-blur-xl rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col border border-slate-700/50">
+        <div className="flex justify-between items-center p-6 border-b border-slate-700/50">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">
+            <h2 className="text-2xl font-bold text-white">
               Upcoming Payments
             </h2>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-slate-400 mt-1">
               {allUpcoming.length} payment{allUpcoming.length !== 1 ? "s" : ""}{" "}
               • Total: {formatAmount(totalAmount)}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-2xl"
+            className="text-slate-400 hover:text-slate-200 text-2xl transition-colors"
           >
             ×
           </button>
@@ -112,10 +112,10 @@ export const UpcomingPaymentsModal = ({
           {overduePayments.length > 0 && (
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-4">
-                <h3 className="text-lg font-bold text-red-600">
+                <h3 className="text-lg font-bold text-red-400">
                   ⚠️ Overdue Payments
                 </h3>
-                <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-full font-semibold">
+                <span className="text-xs bg-red-900/50 text-red-400 border border-red-700/50 px-2 py-1 rounded-full font-semibold">
                   {overduePayments.length}
                 </span>
               </div>
@@ -123,24 +123,24 @@ export const UpcomingPaymentsModal = ({
                 {overduePayments.map((payment) => (
                   <div
                     key={payment._id}
-                    className="bg-red-50 border border-red-200 rounded-xl p-4"
+                    className="bg-red-950/30 border border-red-900/50 rounded-xl p-4"
                   >
                     <div className="flex justify-between items-start mb-3">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <h4 className="font-semibold text-gray-900">
+                          <h4 className="font-semibold text-white">
                             {payment.title}
                           </h4>
                           {payment.isRecurring && (
-                            <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">
+                            <span className="text-xs bg-blue-900/50 text-blue-400 border border-blue-700/50 px-2 py-0.5 rounded-full font-medium">
                               Recurring
                             </span>
                           )}
                         </div>
-                        <p className="text-sm text-gray-500 mt-1">
+                        <p className="text-sm text-slate-400 mt-1">
                           {payment.category} • Due: {formatDate(payment.dueDate!)}
                         </p>
-                        <p className="text-lg font-bold text-red-600 mt-2">
+                        <p className="text-lg font-bold text-red-400 mt-2">
                           {formatAmount(payment.amount)}
                         </p>
                       </div>
@@ -148,19 +148,19 @@ export const UpcomingPaymentsModal = ({
                     <div className="flex gap-2">
                       <button
                         onClick={() => onMarkCompleted(payment)}
-                        className="flex-1 px-4 py-2 text-sm bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg transition-colors"
+                        className="flex-1 px-4 py-2 text-sm bg-[#16A085] hover:bg-[#138D75] text-white font-semibold rounded-lg transition-colors cursor-pointer"
                       >
                         Mark Completed
                       </button>
                       <button
                         onClick={() => onEdit(payment)}
-                        className="px-4 py-2 text-sm bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition-colors"
+                        className="px-4 py-2 text-sm bg-transparent border border-white/10 hover:bg-white/5 text-[#E5E7EB] font-semibold rounded-lg transition-colors cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => onDelete(payment._id)}
-                        className="px-4 py-2 text-sm bg-red-200 hover:bg-red-300 text-red-700 font-semibold rounded-lg transition-colors"
+                        className="px-4 py-2 text-sm bg-[#7F1D1D]/20 hover:bg-[#7F1D1D]/30 border border-[#7F1D1D]/30 text-[#FCA5A5] font-semibold rounded-lg transition-colors cursor-pointer"
                       >
                         Delete
                       </button>
@@ -174,10 +174,10 @@ export const UpcomingPaymentsModal = ({
           {scheduledPayments.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <h3 className="text-lg font-bold text-blue-600">
+                <h3 className="text-lg font-bold text-blue-400">
                   Scheduled Payments
                 </h3>
-                <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full font-semibold">
+                <span className="text-xs bg-blue-900/50 text-blue-400 border border-blue-700/50 px-2 py-1 rounded-full font-semibold">
                   {scheduledPayments.length}
                 </span>
               </div>
@@ -192,11 +192,11 @@ export const UpcomingPaymentsModal = ({
 
                     return (
                       <div key={monthKey}>
-                        <div className="flex justify-between items-center mb-3">
-                          <h4 className="text-sm font-bold text-gray-600 uppercase">
+                        <div className="flex justify-between items-center mb-3 border-b border-slate-700/50 pb-2">
+                          <h4 className="text-sm font-bold text-slate-400 uppercase">
                             {formatMonthYear(monthKey)}
                           </h4>
-                          <span className="text-sm font-semibold text-blue-600">
+                          <span className="text-sm font-semibold text-blue-400">
                             {formatAmount(monthTotal)}
                           </span>
                         </div>
@@ -204,24 +204,24 @@ export const UpcomingPaymentsModal = ({
                           {monthPayments.map((payment) => (
                             <div
                               key={payment._id}
-                              className="bg-blue-50 border border-blue-200 rounded-xl p-4"
+                              className="bg-blue-950/30 border border-blue-900/50 rounded-xl p-4"
                             >
                               <div className="flex justify-between items-start mb-3">
                                 <div className="flex-1">
                                   <div className="flex items-center gap-2 mb-1">
-                                    <h4 className="font-semibold text-gray-900">
+                                    <h4 className="font-semibold text-white">
                                       {payment.title}
                                     </h4>
                                     {payment.isRecurring && (
-                                      <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">
+                                      <span className="text-xs bg-blue-900/50 text-blue-400 border border-blue-700/50 px-2 py-0.5 rounded-full font-medium">
                                         Recurring
                                       </span>
                                     )}
                                   </div>
-                                  <p className="text-sm text-gray-500">
+                                  <p className="text-sm text-slate-400">
                                     {payment.category} • Due: {formatDate(payment.dueDate!)}
                                   </p>
-                                  <p className="text-lg font-bold text-blue-600 mt-2">
+                                  <p className="text-lg font-bold text-blue-400 mt-2">
                                     {formatAmount(payment.amount)}
                                   </p>
                                 </div>
@@ -229,19 +229,19 @@ export const UpcomingPaymentsModal = ({
                               <div className="flex gap-2">
                                 <button
                                   onClick={() => onMarkCompleted(payment)}
-                                  className="flex-1 px-4 py-2 text-sm bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg transition-colors"
+                                  className="flex-1 px-4 py-2 text-sm bg-[#16A085] hover:bg-[#138D75] text-white font-semibold rounded-lg transition-colors cursor-pointer"
                                 >
                                   Mark Completed
                                 </button>
                                 <button
                                   onClick={() => onEdit(payment)}
-                                  className="px-4 py-2 text-sm bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition-colors"
+                                  className="px-4 py-2 text-sm bg-transparent border border-white/10 hover:bg-white/5 text-[#E5E7EB] font-semibold rounded-lg transition-colors cursor-pointer"
                                 >
                                   Edit
                                 </button>
                                 <button
                                   onClick={() => onDelete(payment._id)}
-                                  className="px-4 py-2 text-sm bg-red-200 hover:bg-red-300 text-red-700 font-semibold rounded-lg transition-colors"
+                                  className="px-4 py-2 text-sm bg-[#7F1D1D]/20 hover:bg-[#7F1D1D]/30 border border-[#7F1D1D]/30 text-[#FCA5A5] font-semibold rounded-lg transition-colors cursor-pointer"
                                 >
                                   Delete
                                 </button>

@@ -148,9 +148,9 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      <header className="bg-white border-b border-gray-200 px-8 py-4 flex justify-between items-center shadow-sm">
-        <h1 className="text-xl font-bold text-gray-800">ExpenseTracker</h1>
+    <div className="min-h-screen bg-[#0B1220] flex flex-col">
+      <header className="bg-[#111827] border-b border-white/[0.06] px-8 py-4 flex justify-between items-center shadow-lg">
+        <h1 className="text-xl font-bold text-[#E5E7EB]">ExpenseTracker</h1>
         <div className="w-28">
           <PrimaryButton
             text="Logout"
@@ -161,9 +161,9 @@ export default function DashboardPage() {
       </header>
 
       <main className="flex-1 p-6 grid grid-cols-12 gap-6 max-w-7xl mx-auto w-full">
-        <section className="col-span-12 lg:col-span-7 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col">
+        <section className="col-span-12 lg:col-span-7 bg-[#111827] rounded-2xl shadow-xl border border-white/[0.06] p-6 flex flex-col">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-lg font-bold text-gray-900">Expense Manager</h2>
+            <h2 className="text-lg font-bold text-[#E5E7EB]">Expense Manager</h2>
             <div className="w-40">
               <PrimaryButton text="+ Add Expense" onClick={handleAddExpense} />
             </div>
@@ -171,7 +171,7 @@ export default function DashboardPage() {
 
           {isFetching ? (
             <div className="flex-1 flex items-center justify-center">
-              <div className="w-8 h-8 border-4 border-orange-200 border-t-orange-500 rounded-full animate-spin"></div>
+              <div className="w-8 h-8 border-4 border-[#16A085]/20 border-t-[#16A085] rounded-full animate-spin"></div>
             </div>
           ) : (
             <ExpenseList
@@ -184,16 +184,16 @@ export default function DashboardPage() {
         </section>
 
         <div className="col-span-12 lg:col-span-5 flex flex-col gap-6">
-          <section className="flex-1 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col min-h-[400px]">
+          <section className="flex-1 bg-[#111827] rounded-2xl shadow-xl border border-white/[0.06] p-6 flex flex-col min-h-[400px]">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-bold text-gray-900">Upcoming Payments</h2>
+              <h2 className="text-lg font-bold text-[#E5E7EB]">Upcoming Payments</h2>
               <div className="w-48">
                 <PrimaryButton text="+ Add Payment" onClick={handleAddUpcomingPayment} />
               </div>
             </div>
             {isFetching ? (
               <div className="flex-1 flex items-center justify-center">
-                <div className="w-6 h-6 border-4 border-orange-200 border-t-orange-500 rounded-full animate-spin"></div>
+                <div className="w-6 h-6 border-4 border-[#16A085]/20 border-t-[#16A085] rounded-full animate-spin"></div>
               </div>
             ) : (
               <UpcomingPayments
@@ -206,13 +206,13 @@ export default function DashboardPage() {
             )}
           </section>
 
-          <section className="flex-1 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col">
+          <section className="flex-1 bg-[#111827] rounded-2xl shadow-xl border border-white/[0.06] p-6 flex flex-col">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-bold text-gray-900">Analytics</h2>
+              <h2 className="text-lg font-bold text-[#E5E7EB]">Analytics</h2>
             </div>
             {isFetching ? (
               <div className="flex-1 flex items-center justify-center">
-                <div className="w-6 h-6 border-4 border-orange-200 border-t-orange-500 rounded-full animate-spin"></div>
+                <div className="w-6 h-6 border-4 border-[#16A085]/20 border-t-[#16A085] rounded-full animate-spin"></div>
               </div>
             ) : (
               <AnalyticsCard 

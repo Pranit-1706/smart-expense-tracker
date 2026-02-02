@@ -35,13 +35,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 p-6">
+    <div className="flex min-h-screen items-center justify-center p-6 bg-[#0B1220]">
       <FormCard
         title="Welcome Back"
         subtitle="Please enter your details to sign in"
       >
         {error && (
-          <p className="text-red-500 text-xs text-center font-medium bg-red-50 p-2 rounded-lg">
+          <p className="text-[#FCA5A5] text-xs text-center font-medium bg-[#7F1D1D]/20 border border-[#7F1D1D]/30 p-2 rounded-lg">
             {error}
           </p>
         )}
@@ -68,13 +68,13 @@ export default function LoginPage() {
           isLoading={loading}
         ></PrimaryButton>
 
-        <p className="text-center text-sm text-gray-500 mt-2">
+        <p className="text-center text-sm text-[#9CA3AF] mt-2">
           Don't have an account?{" "}
           <span
             onClick={() => {
               router.push("/signup");
             }}
-            className="text-orange-600 font-semibold cursor-pointer"
+            className="text-[#16A085] font-semibold cursor-pointer hover:text-[#1ABC9C] transition-colors"
           >
             Sign Up
           </span>

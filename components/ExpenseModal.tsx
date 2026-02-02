@@ -53,7 +53,15 @@ export const ExpenseModal = ({
   isLoading = false,
   mode = 'expense',
 }: ExpenseModalProps) => {
-  const today = new Date().toISOString().split("T")[0];
+  // Get today's date in IST timezone
+  const getISTDate = () => {
+    const now = new Date();
+    const istOffset = 5.5 * 60 * 60 * 1000; // IST is UTC+5:30
+    const istDate = new Date(now.getTime() + istOffset);
+    return istDate.toISOString().split("T")[0];
+  };
+
+  const today = getISTDate();
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
   const tomorrowStr = tomorrow.toISOString().split("T")[0];
@@ -106,15 +114,15 @@ export const ExpenseModal = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-[#111827] rounded-2xl shadow-2xl w-full max-w-md p-6 max-h-[90vh] overflow-y-auto border border-white/[0.06]">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-gray-900">
+          <h2 className="text-2xl font-bold text-[#E5E7EB]">
             {expense ? (mode === 'expense' ? "Edit Expense" : "Edit Upcoming Payment") : (mode === 'expense' ? "Add Expense" : "Add Upcoming Payment")}
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-2xl"
+            className="text-[#9CA3AF] hover:text-[#E5E7EB] text-2xl transition-colors cursor-pointer"
           >
             ×
           </button>
@@ -143,7 +151,7 @@ export const ExpenseModal = ({
           />
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-semibold text-gray-700 ml-1">
+            <label className="text-sm font-semibold text-[#9CA3AF] ml-1">
               Category
             </label>
             <select
@@ -151,7 +159,7 @@ export const ExpenseModal = ({
               onChange={(e) =>
                 setFormData({ ...formData, category: e.target.value })
               }
-              className="w-full px-2 py-2.5 bg-white border border-gray-300 rounded-xl text-gray-900 outline-none transition-all duration-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 hover:border-gray-400 pr-10"
+              className="w-full px-2 py-2.5 bg-[#0B1220] border border-white/[0.06] rounded-xl text-[#E5E7EB] outline-none transition-all duration-200 focus:border-[#16A085] focus:ring-2 focus:ring-[#16A085]/20 hover:border-white/10 pr-10"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -194,11 +202,11 @@ export const ExpenseModal = ({
                 onChange={(e) =>
                   setFormData({ ...formData, isRecurring: e.target.checked })
                 }
-                className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
+                className="w-4 h-4 text-[#16A085] bg-[#0B1220] border-white/10 rounded focus:ring-[#16A085] focus:ring-offset-[#111827]"
               />
               <label
                 htmlFor="isRecurring"
-                className="text-sm font-medium text-gray-700"
+                className="text-sm text-[#9CA3AF] cursor-pointer"
               >
                 Recurring Payment
               </label>
@@ -209,7 +217,7 @@ export const ExpenseModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-3 px-4 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-xl transition-all duration-200"
+              className="flex-1 py-3 px-4 bg-transparent border border-white/10 hover:bg-white/5 text-[#E5E7EB] font-semibold rounded-xl transition-all duration-200 cursor-pointer"
             >
               Cancel
             </button>

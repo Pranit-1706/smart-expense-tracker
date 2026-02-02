@@ -56,14 +56,14 @@ export const AnalyticsCard = ({ expenses, onViewDetails }: AnalyticsCardProps) =
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 space-y-4">
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-4">
-          <p className="text-xs text-orange-600 font-semibold uppercase mb-1">
+        <div className="bg-[#0B1220]/50 border border-white/[0.06] rounded-xl p-4">
+          <p className="text-xs text-[#16A085] font-semibold uppercase mb-1">
             This Month
           </p>
-          <p className="text-2xl font-bold text-gray-900">
+          <p className="text-2xl font-bold text-[#E5E7EB]">
             {formatAmount(currentMonthTotal)}
           </p>
-          <p className="text-xs text-gray-600 mt-1">
+          <p className="text-xs text-[#9CA3AF] mt-1">
             {currentMonthCount} transaction{currentMonthCount !== 1 ? 's' : ''}
           </p>
         </div>
@@ -71,20 +71,20 @@ export const AnalyticsCard = ({ expenses, onViewDetails }: AnalyticsCardProps) =
         {prevMonthTotal > 0 && (
           <div className="flex items-center gap-2 px-2">
             <div className={`flex items-center gap-1 text-sm font-semibold ${
-              percentageChange > 0 ? 'text-red-600' : percentageChange < 0 ? 'text-green-600' : 'text-gray-600'
+              percentageChange > 0 ? 'text-[#FCA5A5]' : percentageChange < 0 ? 'text-[#4ADE80]' : 'text-[#9CA3AF]'
             }`}>
               {percentageChange > 0 ? '↑' : percentageChange < 0 ? '↓' : '→'}
               <span>{Math.abs(percentageChange).toFixed(1)}%</span>
             </div>
-            <span className="text-xs text-gray-500">vs last month</span>
+            <span className="text-xs text-[#6B7280]">vs last month</span>
           </div>
         )}
 
         {topCategory && (
-          <div className="bg-gray-50 rounded-lg p-3">
-            <p className="text-xs text-gray-500 mb-1">Top Category</p>
-            <p className="text-sm font-semibold text-gray-900">{topCategory[0]}</p>
-            <p className="text-xs text-orange-600 font-medium">
+          <div className="bg-[#0B1220]/50 border border-white/[0.06] rounded-lg p-3">
+            <p className="text-xs text-[#9CA3AF] mb-1">Top Category</p>
+            <p className="text-sm font-semibold text-[#E5E7EB]">{topCategory[0]}</p>
+            <p className="text-xs text-[#22C55E] font-medium">
               {formatAmount(topCategory[1])}
             </p>
           </div>
@@ -93,7 +93,7 @@ export const AnalyticsCard = ({ expenses, onViewDetails }: AnalyticsCardProps) =
 
       <button
         onClick={onViewDetails}
-        className="w-full mt-4 py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-lg transition-colors text-sm"
+        className="w-full mt-4 py-2.5 bg-transparent border border-white/10 hover:bg-white/5 text-[#E5E7EB] font-semibold rounded-lg transition-colors text-sm cursor-pointer"
       >
         View Details
       </button>

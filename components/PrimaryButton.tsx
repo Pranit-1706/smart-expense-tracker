@@ -4,7 +4,7 @@ interface PrimaryButtonProps {
   type?: "button" | "submit";
   isLoading?: boolean;
   disabled?: boolean;
-  variant?: "primary" | "danger";
+  variant?: "primary" | "danger" | "secondary";
 }
 
 export const PrimaryButton = ({
@@ -15,19 +15,25 @@ export const PrimaryButton = ({
   disabled = false,
   variant = "primary",
 }: PrimaryButtonProps) => {
-  const bgColors =
-    variant === "danger"
-      ? "bg-red-500 hover:bg-red-600 shadow-red-100"
-      : "bg-orange-500 hover:bg-orange-600 shadow-orange-200";
+  const getStyles = () => {
+    if (variant === "danger") {
+      return "bg-[#DC2626] hover:bg-[#B91C1C] shadow-none";
+    }
+    if (variant === "secondary") {
+      return "bg-transparent border border-white/10 hover:bg-white/5 text-[#E5E7EB] shadow-none";
+    }
+    // Primary - muted teal, no shine
+    return "bg-[#16A085] hover:bg-[#138D75] shadow-none";
+  };
 
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled || isLoading}
-      className={`w-full py-3 px-4 ${bgColors} cursor-pointer active:scale-[0.98] 
-                       text-white font-bold rounded-xl transition-all duration-200 
-                       shadow-lg shadow-orange-200 disabled:bg-gray-300 
+      className={`w-full py-3 px-4 ${getStyles()} cursor-pointer active:scale-[0.98] 
+                       text-white font-semibold rounded-xl transition-all duration-200 
+                       disabled:bg-[#374151] disabled:text-[#6B7280]
                        disabled:shadow-none disabled:cursor-not-allowed
                        flex items-center justify-center gap-2`}
     >

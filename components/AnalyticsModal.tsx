@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Expense } from "./ExpenseModal";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
 interface AnalyticsModalProps {
   isOpen: boolean;
@@ -9,7 +9,7 @@ interface AnalyticsModalProps {
   expenses: Expense[];
 }
 
-const COLORS = ['#f97316', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#f43f5e'];
+const COLORS = ['#16A085', '#3B82F6', '#8B5CF6', '#F59E0B', '#EC4899', '#14B8A6', '#10B981', '#F43F5E'];
 
 export const AnalyticsModal = ({ isOpen, onClose, expenses }: AnalyticsModalProps) => {
   const now = new Date();
@@ -61,7 +61,6 @@ export const AnalyticsModal = ({ isOpen, onClose, expenses }: AnalyticsModalProp
   });
 
   // Category breakdown for selected month
-  const [selectedYear, selectedMonthNum] = selectedMonth.split('-');
   const selectedMonthExpenses = completedExpenses.filter((exp) => {
     if (!exp.date) return false;
     const expDate = new Date(exp.date);
@@ -89,18 +88,18 @@ export const AnalyticsModal = ({ isOpen, onClose, expenses }: AnalyticsModalProp
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col">
-        <div className="flex justify-between items-center p-6 border-b border-gray-200">
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-[#111827] rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col border border-white/[0.06]">
+        <div className="flex justify-between items-center p-6 border-b border-white/[0.06]">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">Analytics</h2>
-            <p className="text-sm text-gray-500 mt-1">
+            <h2 className="text-2xl font-bold text-[#E5E7EB]">Analytics</h2>
+            <p className="text-sm text-[#9CA3AF] mt-1">
               Spending insights and trends
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-2xl"
+            className="text-[#9CA3AF] hover:text-[#E5E7EB] text-2xl transition-colors cursor-pointer"
           >
             ×
           </button>
@@ -109,32 +108,35 @@ export const AnalyticsModal = ({ isOpen, onClose, expenses }: AnalyticsModalProp
         <div className="flex-1 overflow-y-auto p-6 space-y-8">
           {/* Monthly Comparison Bar Chart */}
           <div>
-            <h3 className="text-lg font-bold text-gray-900 mb-2">
+            <h3 className="text-lg font-bold text-[#E5E7EB] mb-2">
               Monthly Spending Trend
             </h3>
-            <p className="text-xs text-gray-500 mb-4">
+            <p className="text-xs text-[#9CA3AF] mb-4">
               Click on any month to view its breakdown
             </p>
-            <div className="bg-gray-50 rounded-xl p-4 overflow-x-auto">
+            <div className="bg-[#0B1220]/50 border border-white/[0.06] rounded-xl p-4 overflow-x-auto">
               <div style={{ minWidth: '600px', height: '300px' }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={barChartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
                     <XAxis 
                       dataKey="month" 
-                      tick={{ fill: '#6b7280', fontSize: 12 }}
+                      tick={{ fill: '#9CA3AF', fontSize: 12 }}
                     />
                     <YAxis 
-                      tick={{ fill: '#6b7280', fontSize: 12 }}
+                      tick={{ fill: '#9CA3AF', fontSize: 12 }}
                       tickFormatter={(value) => `₹${value / 1000}k`}
                     />
                     <Tooltip 
                       formatter={(value: number | undefined) => value ? formatAmount(value) : '₹0'}
                       contentStyle={{ 
-                        backgroundColor: '#fff', 
-                        border: '1px solid #e5e7eb',
-                        borderRadius: '8px'
+                        backgroundColor: '#111827', 
+                        border: '1px solid rgba(255,255,255,0.06)',
+                        borderRadius: '8px',
+                        color: '#E5E7EB'
                       }}
+                      labelStyle={{ color: '#E5E7EB' }}
+                      itemStyle={{ color: '#E5E7EB' }}
                     />
                     <Bar 
                       dataKey="amount" 
@@ -144,7 +146,7 @@ export const AnalyticsModal = ({ isOpen, onClose, expenses }: AnalyticsModalProp
                       {barChartData.map((entry, index) => (
                         <Cell 
                           key={`cell-${index}`} 
-                          fill={entry.key === selectedMonth ? '#ea580c' : '#f97316'}
+                          fill={entry.key === selectedMonth ? '#138D75' : '#16A085'}
                           style={{ cursor: 'pointer' }}
                         />
                       ))}
@@ -160,8 +162,8 @@ export const AnalyticsModal = ({ isOpen, onClose, expenses }: AnalyticsModalProp
                     onClick={() => setSelectedMonth(entry.key)}
                     className={`cursor-pointer px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
                       entry.key === selectedMonth
-                        ? 'bg-orange-500 text-white'
-                        : 'bg-white text-gray-600 hover:bg-gray-100'
+                        ? 'bg-[#16A085] text-white'
+                        : 'bg-transparent border border-white/10 text-[#9CA3AF] hover:bg-white/5'
                     }`}
                   >
                     {entry.month}
@@ -175,16 +177,16 @@ export const AnalyticsModal = ({ isOpen, onClose, expenses }: AnalyticsModalProp
           {pieChartData.length > 0 ? (
             <div>
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold text-gray-900">
+                <h3 className="text-lg font-bold text-[#E5E7EB]">
                   Category Breakdown
                 </h3>
-                <span className="text-sm font-semibold text-orange-600 bg-orange-50 px-3 py-1 rounded-full">
+                <span className="text-sm font-semibold text-[#16A085] bg-[#16A085]/10 border border-[#16A085]/30 px-3 py-1 rounded-full">
                   {selectedMonthName}
                 </span>
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Pie Chart */}
-                <div className="bg-gray-50 rounded-xl p-4">
+                <div className="bg-[#0B1220]/50 border border-white/[0.06] rounded-xl p-4">
                   <div style={{ height: '300px' }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
@@ -204,15 +206,25 @@ export const AnalyticsModal = ({ isOpen, onClose, expenses }: AnalyticsModalProp
                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                           ))}
                         </Pie>
-                        <Tooltip formatter={(value: number | undefined) => value ? formatAmount(value) : '₹0'} />
+                        <Tooltip 
+                          formatter={(value: number | undefined) => value ? formatAmount(value) : '₹0'}
+                          contentStyle={{ 
+                            backgroundColor: '#111827', 
+                            border: '1px solid rgba(255,255,255,0.06)',
+                            borderRadius: '8px',
+                            color: '#E5E7EB'
+                          }}
+                          labelStyle={{ color: '#E5E7EB' }}
+                          itemStyle={{ color: '#E5E7EB' }}
+                        />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
 
                 {/* Cost Breakdown Table */}
-                <div className="bg-gray-50 rounded-xl p-4">
-                  <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                <div className="bg-[#0B1220]/50 border border-white/[0.06] rounded-xl p-4">
+                  <h4 className="text-sm font-semibold text-[#9CA3AF] mb-3">
                     Cost Breakdown
                   </h4>
                   <div className="space-y-2 max-h-[268px] overflow-y-auto">
@@ -225,11 +237,11 @@ export const AnalyticsModal = ({ isOpen, onClose, expenses }: AnalyticsModalProp
                             style={{ backgroundColor: COLORS[index % COLORS.length] }}
                           />
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-gray-900 truncate">
+                            <p className="text-sm font-medium text-[#E5E7EB] truncate">
                               {item.name}
                             </p>
                             <div className="flex items-center gap-2 mt-1">
-                              <div className="flex-1 bg-gray-200 rounded-full h-1.5">
+                              <div className="flex-1 bg-[#374151] rounded-full h-1.5">
                                 <div
                                   className="h-1.5 rounded-full"
                                   style={{
@@ -238,22 +250,22 @@ export const AnalyticsModal = ({ isOpen, onClose, expenses }: AnalyticsModalProp
                                   }}
                                 />
                               </div>
-                              <span className="text-xs text-gray-500 w-12 text-right">
+                              <span className="text-xs text-[#6B7280] w-12 text-right">
                                 {percentage.toFixed(0)}%
                               </span>
                             </div>
                           </div>
-                          <p className="text-sm font-semibold text-gray-900 flex-shrink-0">
+                          <p className="text-sm font-semibold text-[#E5E7EB] flex-shrink-0">
                             {formatAmount(item.value)}
                           </p>
                         </div>
                       );
                     })}
                   </div>
-                  <div className="mt-4 pt-4 border-t border-gray-300">
+                  <div className="mt-4 pt-4 border-t border-white/[0.06]">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm font-bold text-gray-900">Total</span>
-                      <span className="text-lg font-bold text-orange-600">
+                      <span className="text-sm font-bold text-[#E5E7EB]">Total</span>
+                      <span className="text-lg font-bold text-[#22C55E]">
                         {formatAmount(totalSelectedMonth)}
                       </span>
                     </div>
@@ -262,24 +274,24 @@ export const AnalyticsModal = ({ isOpen, onClose, expenses }: AnalyticsModalProp
               </div>
             </div>
           ) : (
-            <div className="text-center py-12 text-gray-400 bg-gray-50 rounded-xl">
+            <div className="text-center py-12 text-[#6B7280] bg-[#0B1220]/50 border border-white/[0.06] rounded-xl">
               <p className="font-medium">No expenses in {selectedMonthName}</p>
               <p className="text-sm mt-1">Click on another month to view its breakdown</p>
             </div>
           )}
 
           {completedExpenses.length === 0 && (
-            <div className="text-center py-12 text-gray-400">
+            <div className="text-center py-12 text-[#6B7280]">
               <p className="font-medium">No expense data yet</p>
               <p className="text-sm mt-1">Start adding expenses to see analytics</p>
             </div>
           )}
         </div>
 
-        <div className="p-6 border-t border-gray-200">
+        <div className="p-6 border-t border-white/[0.06]">
           <button
             onClick={onClose}
-            className="w-full py-3 px-4 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-xl transition-all duration-200"
+            className="w-full py-3 px-4 bg-transparent border border-white/10 hover:bg-white/5 text-[#E5E7EB] font-semibold rounded-xl transition-all duration-200 cursor-pointer"
           >
             Close
           </button>
