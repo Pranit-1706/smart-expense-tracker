@@ -184,7 +184,7 @@ export default function DashboardPage() {
         </section>
 
         <div className="col-span-12 lg:col-span-5 flex flex-col gap-6">
-          <section className="flex-1 bg-[#111827] rounded-2xl shadow-xl border border-white/[0.06] p-6 flex flex-col min-h-[400px]">
+          <section className="flex-1 bg-[#111827] rounded-2xl shadow-xl border border-white/[0.06] p-6 flex flex-col min-h-[400px] max-h-[600px]">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-lg font-bold text-[#E5E7EB]">Upcoming Payments</h2>
               <div className="w-48">

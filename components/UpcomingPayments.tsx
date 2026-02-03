@@ -30,31 +30,28 @@ export const UpcomingPayments = ({
     });
   };
 
-  // Get today's date in IST timezone
-  const getISTDate = () => {
+  // Get today's date in IST timezone (YYYY-MM-DD format)
+  const getISTDateString = () => {
     const now = new Date();
     const istOffset = 5.5 * 60 * 60 * 1000; // IST is UTC+5:30
     const istDate = new Date(now.getTime() + istOffset);
-    istDate.setHours(0, 0, 0, 0);
-    return istDate;
+    return istDate.toISOString().split('T')[0]; // Returns YYYY-MM-DD
   };
 
-  const today = getISTDate();
+  const todayIST = getISTDateString();
 
-  // Overdue (Pending): status === "pending" && dueDate < today
+  // Overdue (Pending): status === "pending" && dueDate < today (strictly less than, not today)
   const overduePayments = expenses.filter((exp) => {
     if (exp.status !== 'pending' || !exp.dueDate) return false;
-    const dueDate = new Date(exp.dueDate);
-    dueDate.setHours(0, 0, 0, 0);
-    return dueDate < today;
+    const dueDateString = exp.dueDate.split('T')[0]; // Get YYYY-MM-DD part only
+    return dueDateString < todayIST;
   });
 
-  // Scheduled: status === "pending" && dueDate >= today
+  // Scheduled: status === "pending" && dueDate >= today (includes today and future)
   const scheduledPayments = expenses.filter((exp) => {
     if (exp.status !== 'pending' || !exp.dueDate) return false;
-    const dueDate = new Date(exp.dueDate);
-    dueDate.setHours(0, 0, 0, 0);
-    return dueDate >= today;
+    const dueDateString = exp.dueDate.split('T')[0]; // Get YYYY-MM-DD part only
+    return dueDateString >= todayIST; // Today or future
   }).sort((a, b) => {
     const aDate = new Date(a.dueDate!);
     const bDate = new Date(b.dueDate!);
