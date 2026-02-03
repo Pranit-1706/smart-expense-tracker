@@ -73,7 +73,7 @@ export const UpcomingPayments = ({
     <div className="flex flex-col h-full">
       {/* Overdue Section - Conditionally Rendered */}
       {overduePayments.length > 0 && (
-        <div className="mb-4 pb-4 border-b border-white/[0.06]">
+        <div className="pb-4 border-b border-white/[0.06] flex-shrink-0">
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-bold text-[#FCA5A5] uppercase">
               ⚠️ Overdue
@@ -128,7 +128,7 @@ export const UpcomingPayments = ({
       )}
 
       {/* Scheduled Section */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto min-h-0 mb-4">
         <div className="flex items-center gap-2 mb-2">
           <span className="text-xs font-bold text-[#60A5FA] uppercase">
             Scheduled
@@ -188,8 +188,9 @@ export const UpcomingPayments = ({
         </div>
       </div>
 
-      <div className="mt-4 pt-4 border-t border-white/[0.06]">
-        <div className="flex justify-between items-center mb-2">
+      {/* Footer - Always visible at bottom */}
+      <div className="pt-4 border-t border-white/[0.06] flex-shrink-0 mt-auto">
+        <div className="flex justify-between items-center mb-3">
           <span className="text-sm font-semibold text-[#9CA3AF]">
             Total Upcoming
           </span>
@@ -199,7 +200,7 @@ export const UpcomingPayments = ({
         </div>
         <button
           onClick={onViewAll}
-          className="w-full py-2 text-sm bg-transparent border border-white/10 hover:bg-white/5 text-[#E5E7EB] font-semibold rounded-lg transition-colors cursor-pointer"
+          className="w-full py-2 text-sm bg-transparent border border-white/10 hover:bg-white/5 text-[#E5E7EB] font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
         >
           View All ({allUpcoming.length})
         </button>
