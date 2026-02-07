@@ -9,7 +9,8 @@ interface ExpenseModalProps {
   onSave: (expense: ExpenseFormData) => void;
   expense?: Expense | null;
   isLoading?: boolean;
-  mode?: 'expense' | 'upcoming'; // New prop to determine form type
+  mode?: 'expense' | 'upcoming';
+  existingGroups?: string[]; // List of existing groups for dropdown
 }
 
 export interface ExpenseFormData {
@@ -21,6 +22,7 @@ export interface ExpenseFormData {
   status: 'completed' | 'pending';
   isRecurring: boolean;
   isPaid: boolean;
+  group?: string;
 }
 
 export interface Expense extends ExpenseFormData {
@@ -31,6 +33,7 @@ export interface Expense extends ExpenseFormData {
   originalId?: string;
   dueDate?: string;
   status: 'completed' | 'pending';
+  group?: string;
 }
 
 const CATEGORIES = [
@@ -52,6 +55,7 @@ export const ExpenseModal = ({
   expense,
   isLoading = false,
   mode = 'expense',
+  existingGroups = [],
 }: ExpenseModalProps) => {
   // Get today's date in IST timezone
   const getISTDate = () => {
@@ -75,6 +79,7 @@ export const ExpenseModal = ({
     status: mode === 'expense' ? 'completed' : 'pending',
     isRecurring: false,
     isPaid: true,
+    group: "",
   });
   const [amountInput, setAmountInput] = useState("");
 
@@ -89,6 +94,7 @@ export const ExpenseModal = ({
         status: expense.status || 'completed',
         isRecurring: expense.isRecurring,
         isPaid: expense.isPaid,
+        group: expense.group || "",
       });
       setAmountInput(expense.amount.toString());
     } else {
@@ -101,6 +107,7 @@ export const ExpenseModal = ({
         status: mode === 'expense' ? 'completed' : 'pending',
         isRecurring: false,
         isPaid: true,
+        group: "",
       });
       setAmountInput("");
     }
@@ -108,6 +115,7 @@ export const ExpenseModal = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    console.log("ExpenseModal - Submitting form data:", formData); // Debug log
     onSave(formData);
   };
 
@@ -159,11 +167,37 @@ export const ExpenseModal = ({
               onChange={(e) =>
                 setFormData({ ...formData, category: e.target.value })
               }
-              className="w-full px-2 py-2.5 bg-[#0B1220] border border-white/[0.06] rounded-xl text-[#E5E7EB] outline-none transition-all duration-200 focus:border-[#16A085] focus:ring-2 focus:ring-[#16A085]/20 hover:border-white/10 pr-10"
+              className="w-full px-2 py-2.5 bg-[#0B1220] border border-white/[0.06] rounded-xl text-[#E5E7EB] outline-none transition-all duration-200 focus:border-[#16A085] focus:ring-2 focus:ring-[#16A085]/20 hover:border-white/10 pr-10 cursor-pointer"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-[#9CA3AF] ml-1">
+              Group (Optional)
+            </label>
+            <select
+              value={formData.group || "__none__"}
+              onChange={(e) => {
+                const value = e.target.value;
+                console.log("Group dropdown changed to:", value); // Debug log
+                if (value === "__none__") {
+                  setFormData({ ...formData, group: "" });
+                } else {
+                  setFormData({ ...formData, group: value });
+                }
+              }}
+              className="w-full px-2 py-2.5 bg-[#0B1220] border border-white/[0.06] rounded-xl text-[#E5E7EB] outline-none transition-all duration-200 focus:border-[#16A085] focus:ring-2 focus:ring-[#16A085]/20 hover:border-white/10 pr-10 cursor-pointer"
+            >
+              <option value="__none__">No Group</option>
+              {existingGroups.map((group) => (
+                <option key={group} value={group}>
+                  {group}
                 </option>
               ))}
             </select>

@@ -9,8 +9,9 @@ const expenseSchema = new Schema({
     dueDate:{type: Date}, // Due date (for pending/scheduled)
     status:{type: String, enum: ['completed', 'pending'], default: 'completed'},
     isRecurring:{type: Boolean, default: false},
-    isPaid:{type: Boolean, default: true} // Keep for backward compatibility
-}, {timestamps: true})
+    isPaid:{type: Boolean, default: true}, // Keep for backward compatibility
+    group:{type: String, default: null, trim: true} // Group name for organizing expenses
+}, {timestamps: true, strict: false})
 
 const Expense = models.Expense || model("Expense", expenseSchema);
 

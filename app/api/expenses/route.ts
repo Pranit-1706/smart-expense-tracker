@@ -23,9 +23,11 @@ export async function GET(req: NextRequest){
 export async function POST(req: NextRequest){
     try{
         await connectDB();
-        const {title, amount, category, date, dueDate, status, isRecurring, isPaid} = await req.json();
+        const {title, amount, category, date, dueDate, status, isRecurring, isPaid, group} = await req.json();
 
         const userId = await getUserIdFromRequest(req);
+        
+        console.log("POST /api/expenses - Received data:", { title, amount, category, date, dueDate, status, isRecurring, isPaid, group }); // Debug log
         
         const expenseData: any = {
             userId, 
@@ -34,7 +36,8 @@ export async function POST(req: NextRequest){
             category,
             status: status || 'completed',
             isRecurring: isRecurring || false,
-            isPaid: isPaid !== undefined ? isPaid : true
+            isPaid: isPaid !== undefined ? isPaid : true,
+            group: group && group.trim() !== "" ? group : null
         };
 
         // Set date or dueDate based on status
@@ -44,7 +47,11 @@ export async function POST(req: NextRequest){
             expenseData.date = date || new Date();
         }
 
+        console.log("POST /api/expenses - Creating expense with data:", expenseData); // Debug log
+
         const expense = await Expense.create(expenseData);
+        
+        console.log("POST /api/expenses - Created expense:", expense); // Debug log
 
         return NextResponse.json({message: "Expense Created", expense}, {status: 201});
     }catch(err){

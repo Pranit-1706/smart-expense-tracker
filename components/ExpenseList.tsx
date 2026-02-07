@@ -91,6 +91,22 @@ export const ExpenseList = ({
       <div className="space-y-6">
         {sortedMonths.map((monthKey) => {
           const monthExpenses = groupedExpenses[monthKey];
+          // Sort expenses within the month by payment date (newest first)
+          // If payment dates are equal, sort by updatedAt (most recently modified first)
+          const sortedMonthExpenses = monthExpenses.sort((a, b) => {
+            const dateA = new Date(a.date).getTime();
+            const dateB = new Date(b.date).getTime();
+            
+            // Primary sort: by payment date
+            if (dateB !== dateA) {
+              return dateB - dateA; // Newest payment date first
+            }
+            
+            // Secondary sort: if dates are equal, sort by updatedAt (most recently modified)
+            const updatedA = new Date(a.updatedAt).getTime();
+            const updatedB = new Date(b.updatedAt).getTime();
+            return updatedB - updatedA; // Most recently updated first
+          });
           const monthTotal = calculateMonthTotal(monthExpenses);
 
           return (
@@ -104,7 +120,7 @@ export const ExpenseList = ({
                 </span>
               </div>
 
-              {monthExpenses.map((expense) => (
+              {sortedMonthExpenses.map((expense) => (
                 <div
                   key={expense._id}
                   className="bg-[#0B1220]/50 border border-white/[0.06] rounded-xl p-4 hover:bg-[#0B1220]/80 hover:border-white/10 transition-all duration-200"
@@ -118,6 +134,11 @@ export const ExpenseList = ({
                         {expense.isRecurring && (
                           <span className="text-xs bg-[#1E3A8A]/30 text-[#60A5FA] border border-[#1E3A8A]/50 px-2 py-0.5 rounded-full font-medium">
                             Recurring
+                          </span>
+                        )}
+                        {expense.group && (
+                          <span className="text-xs bg-[#16A085]/20 text-[#16A085] border border-[#16A085]/30 px-2 py-0.5 rounded-full font-medium">
+                            {expense.group}
                           </span>
                         )}
                       </div>

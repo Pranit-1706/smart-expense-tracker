@@ -7,6 +7,8 @@ import { UpcomingPaymentsModal } from "@/components/UpcomingPaymentsModal";
 import { MarkAsCompletedModal } from "@/components/MarkAsCompletedModal";
 import { AnalyticsCard } from "@/components/AnalyticsCard";
 import { AnalyticsModal } from "@/components/AnalyticsModal";
+import { GroupsSidebar } from "@/components/GroupsSidebar";
+import { GroupModal } from "@/components/GroupModal";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -24,9 +26,13 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
+  const [isGroupModalOpen, setIsGroupModalOpen] = useState(false);
+  const [groups, setGroups] = useState<string[]>([]);
 
   useEffect(() => {
     fetchExpenses();
+    fetchGroups();
   }, []);
 
   const fetchExpenses = async () => {
@@ -38,6 +44,15 @@ export default function DashboardPage() {
       console.error("Failed to fetch expenses:", err);
     } finally {
       setIsFetching(false);
+    }
+  };
+
+  const fetchGroups = async () => {
+    try {
+      const response = await axios.get("/api/groups");
+      setGroups(response.data.groups.map((g: any) => g.name));
+    } catch (err) {
+      console.error("Failed to fetch groups:", err);
     }
   };
 
@@ -63,6 +78,26 @@ export default function DashboardPage() {
     setIsModalOpen(true);
   };
 
+  const handleCreateGroup = () => {
+    setIsGroupModalOpen(true);
+  };
+
+  const handleSaveGroup = async (groupName: string) => {
+    try {
+      setIsLoading(true);
+      await axios.post("/api/groups", { name: groupName });
+      await fetchGroups(); // Refresh groups list
+      setIsGroupModalOpen(false);
+    } catch (err: any) {
+      console.error("Failed to create group:", err);
+      if (err.response?.data?.error) {
+        alert(err.response.data.error);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleEditExpense = (expense: Expense) => {
     setEditingExpense(expense);
     setModalMode(expense.status === 'completed' ? 'expense' : 'upcoming');
@@ -72,12 +107,16 @@ export default function DashboardPage() {
   const handleSaveExpense = async (formData: ExpenseFormData) => {
     try {
       setIsLoading(true);
+      console.log("Saving expense with data:", formData); // Debug log
       if (editingExpense) {
-        await axios.put(`/api/expenses/${editingExpense._id}`, formData);
+        console.log("Updating expense ID:", editingExpense._id); // Debug log
+        const response = await axios.put(`/api/expenses/${editingExpense._id}`, formData);
+        console.log("Update response:", response.data); // Debug log
       } else {
         await axios.post("/api/expenses", formData);
       }
       await fetchExpenses();
+      await fetchGroups(); // Refresh groups list
       setIsModalOpen(false);
       setEditingExpense(null);
     } catch (err) {
@@ -130,6 +169,7 @@ export default function DashboardPage() {
           status: 'pending',
           isRecurring: true,
           isPaid: false,
+          group: expenseToComplete.group, // Preserve group
         });
       }
 
@@ -147,6 +187,19 @@ export default function DashboardPage() {
     }
   };
 
+  // Get existing groups for dropdown (combine created groups + groups from expenses)
+  const expenseGroups = Array.from(
+    new Set(expenses.map(exp => exp.group).filter(Boolean))
+  ) as string[];
+  const existingGroups = Array.from(new Set([...groups, ...expenseGroups])).sort();
+
+  // Filter expenses by selected group
+  const filteredExpenses = selectedGroup === null 
+    ? expenses 
+    : selectedGroup === "Ungrouped"
+    ? expenses.filter(exp => !exp.group)
+    : expenses.filter(exp => exp.group === selectedGroup);
+
   return (
     <div className="min-h-screen bg-[#0B1220] flex flex-col">
       <header className="bg-[#111827] border-b border-white/[0.06] px-8 py-4 flex justify-between items-center shadow-lg">
@@ -160,7 +213,18 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="flex-1 p-6 grid grid-cols-12 gap-6 max-w-7xl mx-auto w-full">
+      <div className="flex-1 flex">
+        {/* Groups Sidebar */}
+        <GroupsSidebar
+          expenses={expenses}
+          selectedGroup={selectedGroup}
+          onSelectGroup={setSelectedGroup}
+          onCreateGroup={handleCreateGroup}
+          allGroups={existingGroups}
+        />
+
+        {/* Main Content */}
+        <main className="flex-1 p-6 grid grid-cols-12 gap-6 max-w-7xl mx-auto w-full overflow-y-auto">
         <section className="col-span-12 lg:col-span-7 bg-[#111827] rounded-2xl shadow-xl border border-white/[0.06] p-6 flex flex-col">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-lg font-bold text-[#E5E7EB]">Expense Manager</h2>
@@ -175,7 +239,7 @@ export default function DashboardPage() {
             </div>
           ) : (
             <ExpenseList
-              expenses={expenses}
+              expenses={filteredExpenses}
               onEdit={handleEditExpense}
               onDelete={handleDeleteExpense}
               isDeleting={deletingId}
@@ -197,7 +261,7 @@ export default function DashboardPage() {
               </div>
             ) : (
               <UpcomingPayments
-                expenses={expenses}
+                expenses={filteredExpenses}
                 onEdit={handleEditExpense}
                 onDelete={handleDeleteExpense}
                 onMarkCompleted={handleMarkCompleted}
@@ -216,13 +280,22 @@ export default function DashboardPage() {
               </div>
             ) : (
               <AnalyticsCard 
-                expenses={expenses} 
+                expenses={filteredExpenses} 
                 onViewDetails={() => setIsAnalyticsModalOpen(true)}
               />
             )}
           </section>
         </div>
       </main>
+      </div>
+
+      <GroupModal
+        isOpen={isGroupModalOpen}
+        onClose={() => setIsGroupModalOpen(false)}
+        onSave={handleSaveGroup}
+        existingGroups={existingGroups}
+        isLoading={isLoading}
+      />
 
       <ExpenseModal
         isOpen={isModalOpen}
@@ -234,6 +307,7 @@ export default function DashboardPage() {
         expense={editingExpense}
         isLoading={isLoading}
         mode={modalMode}
+        existingGroups={existingGroups}
       />
 
       <MarkAsCompletedModal
@@ -250,7 +324,7 @@ export default function DashboardPage() {
       <UpcomingPaymentsModal
         isOpen={isUpcomingModalOpen}
         onClose={() => setIsUpcomingModalOpen(false)}
-        expenses={expenses}
+        expenses={filteredExpenses}
         onEdit={handleEditExpense}
         onDelete={handleDeleteExpense}
         onMarkCompleted={handleMarkCompleted}
@@ -258,7 +332,7 @@ export default function DashboardPage() {
       <AnalyticsModal
         isOpen={isAnalyticsModalOpen}
         onClose={() => setIsAnalyticsModalOpen(false)}
-        expenses={expenses}
+        expenses={filteredExpenses}
       />
     </div>
   );
