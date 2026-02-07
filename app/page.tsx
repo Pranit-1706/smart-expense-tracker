@@ -1,10 +1,17 @@
-"use client"
-import { InputBox } from "@/components/InputBox";
-import { useState } from "react";
+"use client";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
-  const [textValue, setTextValue] = useState("");
+  const router = useRouter();
+
+  useEffect(() => {
+    router.push("/login");
+  }, [router]);
+
   return (
-    <InputBox label="name" type="text" name="Name" placeholder="Name" value="" onChange={(e)=> e.target.value}></InputBox>
+    <div className="flex min-h-screen items-center justify-center bg-[#0B1220]">
+      <div className="w-8 h-8 border-4 border-[#16A085]/20 border-t-[#16A085] rounded-full animate-spin"></div>
+    </div>
   );
 }
